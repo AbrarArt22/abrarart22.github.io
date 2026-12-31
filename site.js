@@ -82,10 +82,10 @@ function rows(items, one, filler) {
     row.push(it); sum += r;
   }
   let spare = 0;
-  if (row.length) { const t = want[out.length % want.length]; if (sum < t * .8) spare = t - sum; push(); }
+  if (row.length) { const t = want[out.length % want.length]; if (w >= 620 && sum < t * .8) spare = t - sum; push(); }
   return out.map((r, i) => `<div class="row">${r.map(one).join('')}${spare && i === out.length - 1 ? filler(spare) : ''}</div>`).join('');
 }
-const fillTile = k => r => k ? `<div class="tile fill" aria-hidden="true" style="--r:${r};${cols(k)}">${Array(Math.max(2, Math.round(r * 5))).fill(shape(k)).join('')}</div>` : `<div style="flex:${r} 1 0"></div>`;
+const fillTile = k => r => k ? `<div class="tile fill" aria-hidden="true" style="--r:${r};${cols(k)}">${Array(Math.max(2, Math.round(r * 5))).fill(shape(k)).join('')}</div>` : `<div style="flex:${r * 10} 1 0"></div>`;
 
 /* ---------- gallery ---------- */
 function wallItems() {
@@ -496,8 +496,8 @@ function converter(put, CAP) {
   const APPFILES = ['index.html', 'boot.js', 'site.js', 'style.css'];
   const stable = x => Array.isArray(x) ? '[' + x.map(stable) + ']' : x && typeof x === 'object' ? '{' + Object.keys(x).sort().map(k => JSON.stringify(k) + ':' + stable(x[k])) + '}' : JSON.stringify(x) ?? 'null';
   const enc = f => f.split('/').map(encodeURIComponent).join('/'), wait = t => new Promise(r => setTimeout(r, t));
-  const urls = {}; let key = '', who = '', repo = '', branch = 'main', files = null, base = null, live = '', drafts = { projects: {} };
-  store.src = (p, f) => urls[f] || 'media/' + enc(f);
+  const urls = {}; let newer = false, key = '', who = '', repo = '', branch = 'main', files = null, base = null, live = '', drafts = { projects: {} };
+  store.src = (p, f) => urls[f] || (HOME && base?.files['media/' + f] ? siteUrl() : '') + 'media/' + enc(f);
   store.hint = 'Drafts stay in this browser until you save to the wall'; store.saved = 'Draft kept in this browser'; store.help = '';
 
   /* ----- this browser's own storage: drafts and files that are not on the site yet ----- */
@@ -554,7 +554,7 @@ function converter(put, CAP) {
     const on = shown(), off = projects.filter(p => !on.includes(p));
     return { data: { site: { ...names(), order: on.map(p => p.id) }, projects: on.map(p => { const q = copy(p); delete q.hidden; return q; }) }, hidden: { order: projects.map(p => p.id), projects: copy(off) } };
   };
-  const dirty = () => canEdit && (!base.files['data.json'] || stable(bake()) !== live);
+  const dirty = () => canEdit && (newer || !base.files['data.json'] || stable(bake()) !== live);
   extra = () => dirty() ? '<button id="live">Save to wall</button>' : '';
   store.after = () => { if (canEdit && dirty() !== !!$('#live')) bar($('#bar').dataset.w); };
 
@@ -601,7 +601,7 @@ function converter(put, CAP) {
     await gh(at('/git/refs/heads/' + branch), { method: 'PATCH', body: { sha: c.sha, force: false } });
     for (const [id, d] of Object.entries(sent.projects)) if (stable(d) === stable(drafts.projects[id])) delete drafts.projects[id]; // anything edited meanwhile stays a draft
     if (sent.site && stable(sent.site) === stable(drafts.site)) delete drafts.site;
-    await keep(); base = await pull().catch(() => ({ ...now, head: c.sha, files: { ...now.files, 'data.json': { sha: '', size: 0 } } })); live = stable(out); stampNow = stamp;
+    await keep(); base = await pull().catch(() => ({ ...now, head: c.sha, files: { ...now.files, 'data.json': { sha: '', size: 0 } } })); newer = false; live = stable(out); stampNow = stamp;
   }
   const PAGES = 'Saved, but the site is not showing yet. In your GitHub repository, open Settings, then Pages, and set Branch to main.';
   let stampNow = 0;
@@ -629,6 +629,7 @@ function converter(put, CAP) {
     branch = r.default_branch || 'main'; drafts = await get('drafts') || { projects: {} }; base = await pull();
     for (const k of await keys()) if (k.startsWith('f:')) { const f = k.slice(2); // drop the local copy once the site really serves it
       if (base.files['media/' + f] && !HOME && await fetch('media/' + enc(f), { method: 'HEAD' }).then(r => r.ok, () => false)) await del(k); else urls[f] = URL.createObjectURL(await get(k)); }
+    if (HOME && base.files['data.json']) for (const f of APPFILES) if (f !== 'index.html' && base.files[f]?.sha !== await gitSha(await local(f))) newer = true; // this Mac has a newer version of the site itself
     const d = drafts; drafts = { projects: {} }; overlay(base.data); live = stable(bake()); drafts = d; overlay(base.data); canEdit = true; navigator.storage?.persist?.();
   }
   const saved = () => { try { return localStorage.getItem('key') || sessionStorage.getItem('key'); } catch {} };
