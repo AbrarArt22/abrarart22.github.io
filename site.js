@@ -1,4 +1,80 @@
 'use strict';
+/* ---------- the look: colours, lettering, icons and layout, all from site.design ---------- */
+const spin = (n, f) => Array.from({ length: n }, (_, i) => f(i * 2 * Math.PI / n, i)).join(''), pt = (a, r) => `${(50 + r * Math.sin(a)).toFixed(1)} ${(50 - r * Math.cos(a)).toFixed(1)}`;
+const SHAPES = {
+  clover: '<circle cx="27" cy="27" r="27"/><circle cx="73" cy="27" r="27"/><circle cx="27" cy="73" r="27"/><circle cx="73" cy="73" r="27"/><path d="M27 27h46v46H27z"/>',
+  quarter: '<path d="M0 0H100A100 100 0 0 1 0 100Z"/>',
+  frame: '<path fill-rule="evenodd" d="M0 14H100V86H0ZM17 31V69H83V31Z"/>',
+  burst: `<path d="M${spin(24, (a, i) => (i ? 'L' : '') + pt(a, i % 2 ? 33 : 50))}Z"/>`,
+  cube: '<path d="M50 0 93 25 50 50 7 25Z"/><path opacity=".72" d="M7 31 47 54V100L7 76Z"/><path opacity=".5" d="M93 31 53 54V100L93 76Z"/>',
+  camera: '<path fill-rule="evenodd" d="M4 26H28L36 12H64L72 26H96V88H4ZM50 36A20 20 0 1 0 50 76A20 20 0 1 0 50 36Z"/>',
+  film: '<path fill-rule="evenodd" d="M0 10H100V90H0ZM38 29V71L74 50Z"/>',
+  eye: '<path fill-rule="evenodd" d="M0 50Q50 -8 100 50Q50 108 0 50ZM50 32A18 18 0 1 0 50 68A18 18 0 1 0 50 32Z"/>',
+  pencil: '<path d="M72 4 96 28 34 90 4 96 10 66Z"/>',
+  bubble: '<path d="M0 8H100V74H46L22 96V74H0Z"/>',
+  book: '<path d="M0 12Q28 6 47 20V92Q28 78 0 84ZM100 12Q72 6 53 20V92Q72 78 100 84Z"/>',
+  circle: '<circle cx="50" cy="50" r="50"/>',
+  ring: '<path fill-rule="evenodd" d="M50 0A50 50 0 1 1 50 100A50 50 0 1 1 50 0ZM50 25A25 25 0 1 0 50 75A25 25 0 1 0 50 25Z"/>',
+  square: '<path d="M4 4H96V96H4Z"/>',
+  triangle: '<path d="M50 6 100 94H0Z"/>',
+  diamond: '<path d="M50 0 100 50 50 100 0 50Z"/>',
+  plus: '<path d="M34 0H66V34H100V66H66V100H34V66H0V34H34Z"/>',
+  star: `<path d="M${spin(10, (a, i) => (i ? 'L' : '') + pt(a, i % 2 ? 21 : 52))}Z"/>`,
+  spark: '<path d="M50 0C54 34 66 46 100 50C66 54 54 66 50 100C46 66 34 54 0 50C34 46 46 34 50 0Z"/>',
+  flower: spin(6, a => { const [x, y] = pt(a, 29).split(' '); return `<circle cx="${x}" cy="${y}" r="21"/>`; }) + '<circle cx="50" cy="50" r="20"/>',
+  heart: '<path d="M50 94C18 70 0 52 0 30C0 14 12 4 26 4C37 4 46 10 50 20C54 10 63 4 74 4C88 4 100 14 100 30C100 52 82 70 50 94Z"/>',
+  drop: '<path d="M50 0C70 28 86 46 86 64A36 36 0 0 1 14 64C14 46 30 28 50 0Z"/>',
+  moon: '<path d="M66 3A48 48 0 1 0 97 68A42 42 0 0 1 66 3Z"/>',
+  bolt: '<path d="M60 0 14 58H44L36 100 86 40H54Z"/>',
+  arch: '<path d="M0 100V50A50 50 0 0 1 100 50V100H70V50A20 20 0 0 0 30 50V100Z"/>',
+  steps: '<path d="M0 100V66H33V33H66V0H100V100Z"/>'
+};
+const FONTS = {
+  anybody: ['Anybody', 'Anybody:wdth,wght@50..150,400..900', 'Letters stretch'], archivo: ['Archivo', 'Archivo:wdth,wght@62..125,400..900', 'Letters stretch'],
+  bricolage: ['Bricolage Grotesque', 'Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800', 'Letters stretch a little'], unbounded: ['Unbounded', 'Unbounded:wght@400..900', 'Wide and round'],
+  syne: ['Syne', 'Syne:wght@400..800', 'Gallery'], dela: ['Dela Gothic One', 'Dela+Gothic+One', 'Heavy poster'], bagel: ['Bagel Fat One', 'Bagel+Fat+One', 'Soft and chunky'],
+  fraunces: ['Fraunces', 'Fraunces:opsz,wght@9..144,400..900', 'Warm serif'], dmserif: ['DM Serif Display', 'DM+Serif+Display', 'Sharp serif'], brush: ['Caveat Brush', 'Caveat+Brush', 'Hand painted'],
+  lalezar: ['Lalezar', 'Lalezar', 'Arabic and English, bold'], alexandria: ['Alexandria', 'Alexandria:wght@400..900', 'Arabic and English, clean']
+};
+const BODY = {
+  instrument: ['Instrument Sans', 'Instrument+Sans:wght@400..700'], dmsans: ['DM Sans', 'DM+Sans:wght@400..700'], figtree: ['Figtree', 'Figtree:wght@400..700'], grotesk: ['Space Grotesk', 'Space+Grotesk:wght@400..700'],
+  newsreader: ['Newsreader', 'Newsreader:wght@400..700'], mono: ['JetBrains Mono', 'JetBrains+Mono:wght@400..700'], plexarabic: ['IBM Plex Sans Arabic', 'IBM+Plex+Sans+Arabic:wght@400;600;700']
+};
+const PLAIN = { paper: '#ffffff', ink: '#1f0a22', panel: '#1f0a22', font: 'anybody', body: 'instrument', size: 'm', gap: 'm', round: 'none', menu: 'bottom', logo: '',
+  kinds: [{ id: 'art', name: 'Art', c: '#ff5a36', s: 'clover' }, { id: 'design', name: 'Design', c: '#2f4bff', s: 'quarter' }, { id: 'boards', name: 'Storyboards', c: '#ffd02e', s: 'frame' }, { id: 'ads', name: 'Ads', c: '#ff9ecb', s: 'burst' }, { id: 'three', name: '3D', c: '#2fd0bd', s: 'cube' }] };
+const hex = (c, or) => /^#[0-9a-f]{6}$/i.test(c || '') ? c.toLowerCase() : or;
+const lum = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+/* fills in anything missing or odd, so a half-finished design can never break the page */
+function design(d = site.design) {
+  d = d || {}; const o = { ...PLAIN }; for (const k of ['paper', 'ink', 'panel']) o[k] = hex(d[k], PLAIN[k]);
+  if (FONTS[d.font]) o.font = d.font; if (BODY[d.body]) o.body = d.body;
+  for (const [k, v] of Object.entries({ size: ['s', 'm', 'l'], gap: ['none', 's', 'm', 'l'], round: ['none', 's', 'l'], menu: ['bottom', 'top'] })) if (v.includes(d[k])) o[k] = d[k];
+  if (typeof d.logo === 'string') o.logo = d.logo;
+  const ks = (Array.isArray(d.kinds) ? d.kinds : []).filter(k => /^[a-z][a-z0-9]{0,15}$/.test(k?.id));
+  o.kinds = (ks.length ? ks : PLAIN.kinds).slice(0, 10).map(k => ({ id: k.id, name: String(k.name || 'Untitled').slice(0, 40), c: hex(k.c, '#888888'), s: SHAPES[k.s] ? k.s : 'circle', ...(k.icon ? { icon: String(k.icon) } : {}) }));
+  return o;
+}
+const designFiles = d => [d?.logo, ...(d?.kinds || []).map(k => k.icon)].filter(Boolean);
+const fontUrl = (d, studio) => `https://fonts.googleapis.com/css2?${[...new Set([FONTS[d.font][1], BODY[d.body][1], ...(studio ? [FONTS.anybody[1], BODY.instrument[1]] : [])])].map(f => 'family=' + f).join('&')}&display=swap`; // the studio also needs its own two fonts
+function lookCss(d) {
+  const readable = c => [d.ink, d.paper, '#ffffff', '#141414'].find(t => contrast(t, c) >= 4.5) || (contrast('#ffffff', c) > contrast('#141414', c) ? '#ffffff' : '#141414');
+  const on = readable(d.panel), v = { paper: d.paper, ink: d.ink, panel: d.panel, onpanel: on, disp: `"${FONTS[d.font][0]}","Arial Black",system-ui,sans-serif`, text: `"${BODY[d.body][0]}",system-ui,sans-serif`,
+    gap: { none: '0px', s: '4px', m: '10px', l: 'clamp(14px,2vw,28px)' }[d.gap], round: { none: '0px', s: '8px', l: '22px' }[d.round] };
+  for (const k of d.kinds) { v['k-' + k.id] = k.c; v['t-' + k.id] = readable(k.c); v['p-' + k.id] = contrast(k.c, d.paper) < 1.15 ? d.ink : k.c; v['d-' + k.id] = contrast(k.c, d.panel) < 1.5 ? on : k.c; }
+  return `html:root{${Object.entries(v).map(([k, x]) => `--${k}:${x}`).join(';')}}`;
+}
+const KINDS = [];
+let lookNow = '';
+function look() { // puts the design on the page; cheap when nothing changed
+  const d = design(), css = lookCss(d), key = css + canEdit + JSON.stringify(d); if (key === lookNow) return; lookNow = key;
+  KINDS.splice(0, KINDS.length, ...d.kinds.map(k => ({ ...k, c: `var(--k-${k.id})`, k: `var(--t-${k.id})`, d: SHAPES[k.s] })));
+  let s = $('#look'); if (!s) { s = document.createElement('style'); s.id = 'look'; document.head.append(s); } if (s.textContent !== css) s.textContent = css;
+  const f = $('link[href^="https://fonts.googleapis.com/css2"]'), u = fontUrl(d, canEdit); if (f && f.href !== u) f.href = u;
+  document.documentElement.dataset.menu = d.menu; if (filter !== 'all' && !KINDS.some(k => k.id === filter)) filter = 'all';
+}
+
+'use strict';
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6,18 +82,11 @@ const VIEW = self.PORTFOLIO || null; // the saved wall, baked into the link; abs
 let canEdit = !VIEW; // on the link, cloud.js turns this on for the owner only
 let extra = () => '';
 
-/* ---------- brand: one shape and one colour per direction ---------- */
-const burst = Array.from({ length: 24 }, (_, i) => { const a = i * Math.PI / 12, r = i % 2 ? 33 : 50; return `${(50 + r * Math.sin(a)).toFixed(1)} ${(50 - r * Math.cos(a)).toFixed(1)}`; }).join('L');
-const KINDS = [
-  { id: 'art', name: 'Art', c: 'var(--art)', k: 'var(--ink)', d: '<circle cx="27" cy="27" r="27"/><circle cx="73" cy="27" r="27"/><circle cx="27" cy="73" r="27"/><circle cx="73" cy="73" r="27"/><path d="M27 27h46v46H27z"/>' },
-  { id: 'design', name: 'Design', c: 'var(--design)', k: '#fff', d: '<path d="M0 0H100A100 100 0 0 1 0 100Z"/>' },
-  { id: 'boards', name: 'Storyboards', c: 'var(--boards)', k: 'var(--ink)', d: '<path fill-rule="evenodd" d="M0 14H100V86H0ZM17 31V69H83V31Z"/>' },
-  { id: 'ads', name: 'Ads', c: 'var(--ads)', k: 'var(--ink)', d: `<path d="M${burst}Z"/>` },
-  { id: 'three', name: '3D', c: 'var(--three)', k: 'var(--ink)', d: '<path d="M50 0 93 25 50 50 7 25Z"/><path opacity=".72" d="M7 31 47 54V100L7 76Z"/><path opacity=".5" d="M93 31 53 54V100L93 76Z"/>' }];
-const kind = p => KINDS.find(k => k.id === p?.kinds?.[0]) || KINDS[0];
-const shape = k => `<svg class="s" viewBox="0 0 100 100" aria-hidden="true">${k.d}</svg>`;
+/* ---------- one shape and one colour per direction; look.js fills KINDS from the design ---------- */
+const kind = p => (p?.kinds || []).map(id => KINDS.find(k => k.id === id)).find(Boolean) || KINDS[0];
+const shape = k => k.icon ? `<span class="s own" style="--m:url('${esc(store.src({ id: 'design' }, k.icon))}')" aria-hidden="true"></span>` : `<svg class="s" viewBox="0 0 100 100" aria-hidden="true">${k.d}</svg>`;
 const cols = k => `--c:${k.c};--k:${k.k}`;
-const shapes = () => KINDS.map(k => `<span style="color:${k.c}">${shape(k)}</span>`).join('');
+const shapes = () => KINDS.map(k => `<span style="color:var(--d-${k.id})">${shape(k)}</span>`).join('');
 const LAYOUTS = { wall: 'Art wall', stack: 'One big piece at a time', frames: 'Storyboard frames, numbered', strip: 'Sideways strip' };
 
 /* ---------- data ---------- */
@@ -73,7 +142,7 @@ function wake() { $$('#view img').slice(0, 8).forEach(i => { i.decoding = 'sync'
 
 /* Rows keep every artwork's own proportions: nothing gets cropped. */
 function rows(items, one, filler) {
-  const w = innerWidth, want = w < 620 ? [1.1, 1.9, 1.35] : w < 1000 ? [2.1, 3, 1.7, 2.6] : [2.7, 3.9, 2.2, 4.6, 3.2];
+  const w = $('#view').clientWidth || innerWidth, zoom = { s: 1.35, m: 1, l: .7 }[design().size], want = (w < 620 ? [1.1, 1.9, 1.35] : w < 1000 ? [2.1, 3, 1.7, 2.6] : [2.7, 3.9, 2.2, 4.6, 3.2]).map(x => x * (w < 620 && zoom < 1 ? .85 : zoom));
   const out = []; let row = [], sum = 0;
   const push = () => { out.push(row); row = []; sum = 0; };
   for (const it of items) {
@@ -97,7 +166,7 @@ function wallItems() {
 const tile = ({ p, m }) => { const k = kind(p); return `<a class="tile" href="#${esc(p.id)}" data-m="${esc(m.id)}" style="--r:${ratio(m)}">${pic(p, m)}<span class="cap" style="${cols(k)}">${shape(k)}<span dir="auto">${esc(p.title)}</span></span></a>`; };
 function wallHTML() {
   const items = wallItems(), k = KINDS.find(k => k.id === filter);
-  if (!items.length) return `<div class="empty"><h2>${k ? `No ${esc(k.name === '3D' || k.name === 'Ads' ? k.name : k.name.toLowerCase())} here yet` : (!canEdit ? 'New work is on its way' : 'Your wall is ready')}</h2>${!canEdit ? '' : '<p>Drop pictures, GIFs, videos or a whole project folder anywhere on this page and they go straight up.</p><a class="btn" href="#studio">Open the studio</a>'}</div>`;
+  if (!items.length) return `<div class="empty"><h2>${k ? `Nothing in ${esc(k.name)} yet` : (!canEdit ? 'New work is on its way' : 'Your wall is ready')}</h2>${!canEdit ? '' : '<p>Drop pictures, GIFs, videos or a whole project folder anywhere on this page and they go straight up.</p><a class="btn" href="#studio">Open the studio</a>'}</div>`;
   return rows(items, tile, fillTile(k || kind(items.at(-1).p)));
 }
 function home() {
@@ -123,12 +192,12 @@ function wordmark(el) {
 }
 function paint(id) {
   const k = KINDS.find(k => k.id === id), st = document.documentElement.style;
-  st.setProperty('--bg', k ? k.c : 'var(--paper)'); st.setProperty('--on', k ? k.k : 'var(--ink)');
+  document.documentElement.classList.toggle('plain', id === undefined); st.setProperty('--bg', k ? k.c : 'var(--paper)'); st.setProperty('--on', k ? k.k : 'var(--ink)');
 }
 function dock() {
   const d = $('#dock');
-  d.innerHTML = [{ id: 'all', name: 'All', c: '#fff', k: 'var(--ink)', d: '<path d="M0 0H46V46H0ZM54 0H100V46H54ZM0 54H46V100H0ZM54 54H100V100H54Z"/>' }, ...KINDS]
-    .map(k => `<button data-k="${k.id}" aria-pressed="${filter === k.id}" style="${cols(k)}">${shape(k)}<span>${k.name === 'Storyboards' && innerWidth < 760 ? 'Boards' : k.name}</span></button>`).join('');
+  d.innerHTML = [{ id: 'all', name: 'All', c: 'var(--onpanel)', k: 'var(--panel)', d: '<path d="M0 0H46V46H0ZM54 0H100V46H54ZM0 54H46V100H0ZM54 54H100V100H54Z"/>' }, ...KINDS]
+    .map(k => `<button data-k="${k.id}" aria-pressed="${filter === k.id}" style="${cols(k)};--i:${k.id === 'all' ? k.c : `var(--d-${k.id})`}">${shape(k)}<span dir="auto">${k.name === 'Storyboards' && innerWidth < 760 ? 'Boards' : esc(k.name)}</span></button>`).join('');
 }
 $('#dock').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -191,11 +260,11 @@ $('#big').onclose = () => { $('#big').innerHTML = ''; wake(); };
 /* ---------- studio ---------- */
 function studio() {
   const samples = projects.filter(p => p.sample).length;
-  $('#view').innerHTML = `<div class="stu"><h1>Studio</h1>
+  $('#view').innerHTML = `<div class="stu"><div class="acts" style="justify-content:space-between"><h1>Studio</h1>${store.design ? '<a class="btn" href="#design">Change the design</a>' : ''}</div>
   <button class="dropper" id="pick"><b>Drop files or a project folder here</b>Loose files become one project. In a folder, each subfolder becomes a section, like Characters or Backgrounds.</button>
   <div class="acts" style="margin-top:12px"><button class="btn go" id="pick2">Choose files</button><button class="btn" id="pickdir">Choose a folder</button><button class="btn" id="blank">Start an empty project</button></div>
   <h2>Projects</h2>${samples ? `<div class="acts" style="margin-bottom:14px"><span class="hint">${samples} sample ${samples > 1 ? 'projects are' : 'project is'} here to show how it works.</span><button class="btn sm" id="nosample">Remove samples</button></div>` : ''}
-  <div class="plist">${projects.map((p, i) => { const c = cover(p), k = kind(p); return `<div class="pl" data-id="${esc(p.id)}" style="${cols(k)}"><div class="th">${c ? pic(p, c) : shape(k)}</div><div><b dir="auto">${esc(p.title)}</b><span class="hint">${(p.kinds || []).map(x => KINDS.find(k => k.id === x)?.name).filter(Boolean).join(', ')}, ${all(p).length} ${all(p).length === 1 ? 'piece' : 'pieces'}${p.hidden ? ', hidden' : ''}</span></div>
+  <div class="plist">${projects.map((p, i) => { const c = cover(p), k = kind(p); return `<div class="pl" data-id="${esc(p.id)}" style="${cols(k)}"><div class="th">${c ? pic(p, c) : shape(k)}</div><div><b dir="auto">${esc(p.title)}</b><span class="hint">${esc((p.kinds || []).map(x => KINDS.find(k => k.id === x)?.name).filter(Boolean).join(', ') || 'No direction')}, ${all(p).length} ${all(p).length === 1 ? 'piece' : 'pieces'}${p.hidden ? ', hidden' : ''}</span></div>
   <div class="acts"><button class="btn sm" data-a="up" ${i ? '' : 'disabled'} aria-label="Move ${esc(p.title)} earlier">Up</button><button class="btn sm" data-a="down" ${i < projects.length - 1 ? '' : 'disabled'} aria-label="Move ${esc(p.title)} later">Down</button><button class="btn sm" data-a="hide">${p.hidden ? 'Show' : 'Hide'}</button><button class="btn sm" data-a="del">Delete</button><a class="btn sm" href="#edit-${esc(p.id)}">Edit</a></div></div>`; }).join('') || '<p>No projects yet.</p>'}</div>
   <h2>About you</h2><div class="form" id="sitef">
   <label class="f">Name on the site<input id="s-name" data-s="name" value="${esc(site.name)}" dir="auto"></label>
@@ -228,14 +297,15 @@ async function drop(list, msg) {
   } catch (e) { toast(e.message); }
 }
 const section = (name, layout = 'wall') => ({ id: uid(), name, text: '', layout, pieces: [] });
-const RESERVED = ['studio', 'about', 'view', 'bar', 'dock', 'toast', 'drop', 'big', 'wall', 'settings', 'sidebar', 'customize', 'upgrade', 'downloads'];
+const RESERVED = ['studio', 'design', 'about', 'view', 'bar', 'dock', 'toast', 'drop', 'big', 'wall', 'settings', 'sidebar', 'customize', 'upgrade', 'downloads'];
 function make(title) {
   let base = title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'project', id = base;
   while (byId(id) || RESERVED.includes(id) || /^(edit|comment)-/.test(id)) id = (/^(edit|comment)-/.test(base) ? 'project' : base) + '-' + uid().slice(0, 4);
-  const p = { id, title, kinds: [KINDS.some(k => k.id === filter) ? filter : 'art'], what: '', for: '', when: new Date().toLocaleDateString('en', { month: 'long', year: 'numeric' }), tools: '', role: '', sections: [] };
+  const p = { id, title, kinds: [KINDS.some(k => k.id === filter) ? filter : KINDS[0].id], what: '', for: '', when: new Date().toLocaleDateString('en', { month: 'long', year: 'numeric' }), tools: '', role: '', sections: [] };
   projects.unshift(p); order(); return p;
 }
 function edit(p) {
+  p.kinds = (p.kinds || []).filter(x => KINDS.some(k => k.id === x)); if (!p.kinds.length) p.kinds = [KINDS[0].id];
   const y = scrollY, seg = s => `<div class="esec" data-sec="${s.id}"><div class="top">
     <label class="f">Section name<input id="n-${s.id}" data-f="name" value="${esc(s.name)}" placeholder="Characters, Backgrounds, Story" dir="auto"></label>
     <label class="f">How it's shown<select id="l-${s.id}" data-f="layout">${Object.entries(LAYOUTS).map(([v, t]) => `<option value="${v}" ${s.layout === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
@@ -249,7 +319,7 @@ function edit(p) {
     <div class="acts"><button class="btn sm" data-a="sup">Move section up</button><button class="btn sm" data-a="sdown">Move section down</button><button class="btn sm" data-a="sdel">Delete section</button></div></div>`;
   $('#view').innerHTML = `<div class="stu"><div class="bar2"><a class="btn" href="#studio">All projects</a><span class="st" style="padding-left:8px">${store.hint}</span><a class="btn go" href="#${esc(p.id)}">View project</a></div>
   <div class="form" id="pf"><label class="f w">Title<input class="ttl" id="p-title" data-f="title" value="${esc(p.title)}" dir="auto"></label>
-  <fieldset class="w"><legend>Directions</legend><div class="kinds">${KINDS.map(k => `<label style="${cols(k)}"><input type="checkbox" id="k-${k.id}" value="${k.id}" ${p.kinds.includes(k.id) ? 'checked' : ''}>${shape(k)}${k.name}</label>`).join('')}</div><p class="hint" style="margin-top:8px">The first one you pick sets the project's colour.</p></fieldset>
+  <fieldset class="w"><legend>Directions</legend><div class="kinds">${KINDS.map(k => `<label style="${cols(k)}"><input type="checkbox" id="k-${k.id}" value="${k.id}" ${p.kinds.includes(k.id) ? 'checked' : ''}>${shape(k)}${esc(k.name)}</label>`).join('')}</div><p class="hint" style="margin-top:8px">The first one you pick sets the project's colour.</p></fieldset>
   <label class="f w">What is it?<textarea id="p-what" data-f="what" dir="auto">${esc(p.what)}</textarea></label>
   <label class="f">Made for<input id="p-for" data-f="for" value="${esc(p.for)}" placeholder="Client, class or personal" dir="auto"></label>
   <label class="f">Created<input id="p-when" data-f="when" value="${esc(p.when)}" dir="auto"></label>
@@ -371,12 +441,14 @@ function bar(where) {
   if (where) $('#bar').dataset.w = where; const w = $('#bar').dataset.w;
   document.title = p ? `${p.title}, ${site.name || 'Portfolio'}` : site.name || 'Portfolio';
   const flat = w === 'project' || (w === 'home' && filter !== 'all'); // on a coloured page the mark takes the text colour
-  $('#bar').innerHTML = `<a class="mark" href="#" aria-label="Home">${KINDS.map(k => `<span style="color:${flat ? 'inherit' : k.c}">${shape(k)}</span>`).join('')}${w === 'home' ? '' : `<b dir="auto">${esc(site.name || 'Portfolio')}</b>`}</a>${w === 'home' ? '<button id="toabout">About</button>' : '<a href="#">Work</a>'}${extra()}${!canEdit ? '' : p ? `<a href="#edit-${esc(p.id)}">Edit</a>` : w === 'studio' ? '' : '<a href="#studio">Studio</a>'}`;
+  $('#bar').innerHTML = `<a class="mark" href="#" aria-label="Home">${design().logo ? `<img class="logo" src="${esc(store.src({ id: 'design' }, design().logo))}" alt="">` : KINDS.map(k => `<span style="color:${flat ? 'inherit' : w === 'studio' ? k.c : `var(--p-${k.id})`}">${shape(k)}</span>`).join('')}${w === 'home' ? '' : `<b dir="auto">${esc(site.name || 'Portfolio')}</b>`}</a>${w === 'home' ? '<button id="toabout">About</button>' : '<a href="#">Work</a>'}${extra()}${!canEdit ? '' : p ? `<a href="#edit-${esc(p.id)}">Edit</a>` : w === 'studio' ? '' : '<a href="#studio">Studio</a>'}`;
   if ($('#toabout')) $('#toabout').onclick = () => $('#about').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
 }
 function route() {
+  look();
   const h = decodeURIComponent(location.hash.slice(1)), e = canEdit && h.startsWith('edit-') && byId(h.slice(5)), p = byId(h);
   const w = canEdit && h === 'studio' ? 'studio' : e ? 'studio' : p ? 'project' : 'home';
+  if (store.design) { designing = canEdit && (h === 'design' || (designing && w !== 'studio')); panel(); } // the panel stays open while you look around
   $('#dock').hidden = w !== 'home'; bar(w);
   if (canEdit && h === 'studio') studio(); else if (e) edit(e); else if (p) project(p); else { dock(); home(); }
   return w;
@@ -408,6 +480,89 @@ addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if 
     const d = VIEW || await api('GET', '/api/library'); site = d.site; projects = d.projects.map(p => ({ kinds: ['art'], title: p.id, ...p, sections: (p.sections || []).map(s => ({ ...s, pieces: s.pieces || [] })) })); sortProjects(); route(); }
   catch (e) { $('#view').innerHTML = `<div class="empty"><h2>The portfolio isn't running</h2><p>Open the file called Open Portfolio, then reload this page.</p></div>`; }
 })();
+
+/* ---------- the Design panel: opens beside the real wall, so every change shows at once ---------- */
+const LOOKS = [
+  ['Original', { paper: '#ffffff', ink: '#1f0a22', panel: '#1f0a22', font: 'anybody', body: 'instrument' }, ['#ff5a36', '#2f4bff', '#ffd02e', '#ff9ecb', '#2fd0bd']],
+  ['Night', { paper: '#0d0d12', ink: '#f4f2ff', panel: '#282733', font: 'unbounded', body: 'figtree' }, ['#ff6b4a', '#7a8bff', '#ffe066', '#ff8fcf', '#4fe3c8']],
+  ['Gallery', { paper: '#f1f1f1', ink: '#111111', panel: '#111111', font: 'archivo', body: 'instrument' }, ['#111111', '#e3170a', '#b9b9b9', '#ffffff', '#6f6f6f']],
+  ['Poster', { paper: '#ffe14d', ink: '#16130a', panel: '#16130a', font: 'dela', body: 'grotesk' }, ['#ff4f2e', '#1d4ed8', '#ffffff', '#ff8ad1', '#12b886']],
+  ['Garden', { paper: '#e2efe0', ink: '#10281c', panel: '#10281c', font: 'bricolage', body: 'dmsans' }, ['#f26b3a', '#1f6f4a', '#f2c230', '#e79ac0', '#6cc0e5']],
+  ['Deep blue', { paper: '#11225a', ink: '#eef3ff', panel: '#0a1538', font: 'syne', body: 'dmsans' }, ['#ff7a59', '#9db4ff', '#ffd84d', '#ffb3d9', '#5fe0d0']]
+];
+let designing = false;
+const LAY = { size: ['Picture size', { s: 'Small', m: 'Medium', l: 'Large' }], gap: ['Space between pictures', { none: 'None', s: 'Thin', m: 'Medium', l: 'Wide' }], round: ['Corners', { none: 'Square', s: 'Soft', l: 'Round' }], menu: ['Menu, on computers', { bottom: 'Bottom', top: 'Top' }] };
+function panel() {
+  let el = $('#dz'); document.body.classList.toggle('designing', designing);
+  if (!designing) { el?.remove(); return; } if (el) return; // it stays put while the wall redraws
+  el = document.createElement('aside'); el.id = 'dz'; el.setAttribute('aria-label', 'Design'); document.body.append(el);
+  let openIcon = null; const openSet = new Set(['Ready-made looks', 'Colours']);
+  const d = () => site.design = design();
+  let frame; const show = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { const y = scrollY; route(); scrollTo(0, y); }); };
+  const paintOnly = () => look(); // colours are variables, so nothing needs redrawing while you drag
+  const keep = () => { save('/site'); };
+  const undoable = (msg, fn) => { const was = site.design ? JSON.stringify(site.design) : null; fn(); keep(); show(); draw(); toast(msg, { act: 'Undo', ms: 9000, fn: () => { if (was) site.design = JSON.parse(was); else delete site.design; keep(); show(); draw(); } }); };
+  const group = (t, body) => `<details ${openSet.has(t) ? 'open' : ''} data-t="${t}"><summary>${t}</summary><div class="in">${body}</div></details>`;
+  const colour = (k, t, v) => `<label class="co"><input type="color" data-c="${k}" value="${v}"><span>${t}</span></label>`;
+  const warn = o => [contrast(o.paper, o.ink) < 4.5 && 'The text is hard to read on that background. Make one lighter or darker.', new Set(o.kinds.map(k => k.c)).size < o.kinds.length && 'Two directions share a colour, so they will look alike.'].filter(Boolean).join(' ');
+  function draw() {
+    const o = design(), y = el.querySelector('.body')?.scrollTop || 0, used = id => projects.filter(p => p.kinds?.includes(id)).length;
+    el.innerHTML = `<div class="top"><h2>Design</h2><a class="btn go" href="#studio">Done</a></div><div class="body">
+    ${group('Ready-made looks', `<div class="looks">${LOOKS.map(([n, l, c], i) => `<button data-look="${i}" style="background:${l.paper};color:${l.ink};font-family:'${FONTS[l.font][0]}'"><span>${n}</span><i>${c.map(x => `<b style="background:${x}"></b>`).join('')}</i></button>`).join('')}</div><p class="hint">These change colours and fonts. Your direction names and icons stay.</p>`)}
+    ${group('Colours', `<div class="cos">${colour('paper', 'Background', o.paper)}${colour('ink', 'Text', o.ink)}${colour('panel', 'Menu and footer', o.panel)}</div><p class="warn" role="status">${warn(o)}</p>`)}
+    ${group('Lettering', `<p class="lb">Big lettering</p><div class="fonts">${Object.entries(FONTS).map(([k, f]) => `<button data-font="${k}" aria-pressed="${o.font === k}"><b style="font-family:'${f[0]}'" dir="auto">${esc((site.name || 'Portfolio').split(' ')[0])}</b><small>${f[2]}</small></button>`).join('')}</div>
+      <p class="lb">Reading text</p><div class="fonts">${Object.entries(BODY).map(([k, f]) => `<button data-body="${k}" aria-pressed="${o.body === k}"><span style="font-family:'${f[0]}'">${f[0]}</span></button>`).join('')}</div>`)}
+    ${group('Directions and icons', o.kinds.map((k, i) => `<div class="dir" data-id="${k.id}"><div class="l"><button class="ic" data-a="icon" aria-expanded="${openIcon === k.id}" aria-label="Change the icon for ${esc(k.name)}" style="background:var(--k-${k.id});color:var(--t-${k.id})">${shape(KINDS.find(x => x.id === k.id) || { ...k, d: SHAPES[k.s] })}</button><input data-name value="${esc(k.name)}" aria-label="Name" maxlength="40" dir="auto"><input type="color" data-kc value="${k.c}" aria-label="Colour for ${esc(k.name)}"></div>
+      ${openIcon === k.id ? `<div class="icons">${Object.entries(SHAPES).map(([n, s]) => `<button data-shape="${n}" aria-label="${n}" aria-pressed="${!k.icon && k.s === n}">${shape({ d: s })}</button>`).join('')}</div><button class="btn sm" data-a="own">Use my own icon</button><p class="hint">A simple, dark drawing on a plain or see-through background works best. It takes the direction's colour.</p>` : ''}
+      <div class="l2"><span class="hint">${used(k.id)} ${used(k.id) === 1 ? 'project' : 'projects'}</span><button data-a="up" ${i ? '' : 'disabled'} aria-label="Move ${esc(k.name)} earlier">Up</button><button data-a="down" ${i < o.kinds.length - 1 ? '' : 'disabled'} aria-label="Move ${esc(k.name)} later">Down</button><button data-a="del" ${o.kinds.length > 1 ? '' : 'disabled'} aria-label="Remove ${esc(k.name)}">Remove</button></div></div>`).join('') +
+      `<div class="acts">${o.kinds.length < 10 ? `${o.kinds.some(k => /photo/i.test(k.name)) ? '' : '<button class="btn sm" data-add="Photography">Add Photography</button>'}<button class="btn sm" data-add="">Add a direction</button>` : '<p class="hint">Ten is the most that fits.</p>'}</div>`)}
+    ${group('Layout', Object.entries(LAY).map(([k, [t, os]]) => `<fieldset class="seg"><legend>${t}</legend>${Object.entries(os).map(([v, n]) => `<button data-lay="${k}" data-v="${v}" aria-pressed="${o[k] === v}">${n}</button>`).join('')}</fieldset>`).join(''))}
+    ${group('Logo', `<p class="hint">Your logo takes the place of the small shapes in the corner.</p><div class="acts">${o.logo ? `<img src="${esc(store.src({ id: 'design' }, o.logo))}" alt="Your logo">` : ''}<button class="btn sm" data-a="logo">${o.logo ? 'Change it' : 'Add my logo'}</button>${o.logo ? '<button class="btn sm" data-a="nologo">Remove it</button>' : ''}</div>`)}
+    <div class="acts end"><button class="btn sm" data-a="reset">Back to the original design</button></div></div>`;
+    el.querySelector('.body').scrollTop = y;
+    $$('details', el).forEach(x => x.ontoggle = () => x.open ? openSet.add(x.dataset.t) : openSet.delete(x.dataset.t));
+  }
+  const pickFile = fn => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = async () => { if (!i.files[0]) return; try { await fn(i.files[0]); } catch (e) { toast(e.message || 'That picture could not be used.', { ms: 9000 }); } }; i.click(); };
+  async function bitmap(f, max) {
+    const u = URL.createObjectURL(f), im = new Image(); im.src = u; try { await im.decode(); } catch { throw Error('That picture could not be opened. Try a PNG, SVG or JPG.'); }
+    const w = im.naturalWidth || max, h = im.naturalHeight || max, k = max / Math.max(w, h), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); return c;
+  }
+  const upload = async (c, name) => { const b = await new Promise(y => c.toBlob(y, 'image/png')); return (await store.upload('design', new File([b], name + '.png', { type: 'image/png' }), () => {}))[0].file; };
+  /* an icon becomes a stencil: see-through stays see-through, and on a solid picture the background colour drops out */
+  function stencil(c) {
+    const x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), a = im.data, n = a.length; let clear = 0; for (let i = 3; i < n; i += 4) if (a[i] < 128) clear++;
+    if (clear < n / 4 * .03) { const at = (i) => a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11, w = c.width * 4, bg = [0, w - 4, n - w, n - 4].map(at).sort((p, q) => p - q)[1]; let far = 1; for (let i = 0; i < n; i += 4) far = Math.max(far, Math.abs(at(i) - bg)); if (far < 40) throw Error('That picture has no clear shape. Try one with more contrast.'); for (let i = 0; i < n; i += 4) a[i + 3] = Math.min(255, Math.abs(at(i) - bg) / far * 330 | 0); }
+    let l = c.width, t = c.height, r = 0, b = 0; for (let i = 3; i < n; i += 4) if (a[i] > 40) { const p = i >> 2, px = p % c.width, py = p / c.width | 0; l = Math.min(l, px); r = Math.max(r, px); t = Math.min(t, py); b = Math.max(b, py); }
+    if (r <= l || b <= t) throw Error('That picture looks empty.'); x.putImageData(im, 0, 0); const o = document.createElement('canvas'), s = Math.max(r - l, b - t) + 1; o.width = o.height = s; o.getContext('2d').drawImage(c, l, t, r - l + 1, b - t + 1, (s - (r - l + 1)) / 2, (s - (b - t + 1)) / 2, r - l + 1, b - t + 1); return o;
+  }
+  el.oninput = e => {
+    const t = e.target, id = t.closest('.dir')?.dataset.id;
+    if (t.dataset.c) { d()[t.dataset.c] = t.value; paintOnly(); }
+    else if (t.matches('[data-kc]')) { d().kinds.find(k => k.id === id).c = t.value; paintOnly(); }
+    else if (t.matches('[data-name]')) { d().kinds.find(k => k.id === id).name = t.value; show(); }
+    else return;
+    $('.warn', el).textContent = warn(design()); keep();
+  };
+  el.onchange = e => { if (e.target.type === 'color') show(); };
+  el.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; const s = b.dataset, id = b.closest('.dir')?.dataset.id, again = () => { keep(); show(); draw(); };
+    if (s.look) { const [n, l, c] = LOOKS[s.look]; return undoable(`Now trying ${n}`, () => { const o = d(); Object.assign(o, l); o.kinds.forEach((k, i) => k.c = c[i % c.length]); }); }
+    if (s.font) { d().font = s.font; return again(); } if (s.body) { d().body = s.body; return again(); }
+    if (s.lay) { d()[s.lay] = s.v; return again(); }
+    if (s.shape) { const k = d().kinds.find(k => k.id === id); k.s = s.shape; delete k.icon; return again(); }
+    if ('add' in s) { const o = d(), c = ['#8b5cf6', '#00a37a', '#ff7a00', '#0098d9', '#d6204e'].find(c => !o.kinds.some(k => k.c === c)) || '#888888', k = { id: 'k' + uid(), name: s.add || 'New direction', c, s: s.add ? 'camera' : 'circle' }; o.kinds.push(k); again(); const n = $(`.dir[data-id="${k.id}"] [data-name]`, el); n.scrollIntoView({ block: 'center' }); n.focus(); n.select(); return; }
+    if (s.a === 'icon') { openIcon = openIcon === id ? null : id; return draw(); }
+    if (s.a === 'up' || s.a === 'down') { const ks = d().kinds, i = ks.findIndex(k => k.id === id), [k] = ks.splice(i, 1); ks.splice(i + (s.a === 'up' ? -1 : 1), 0, k); return again(); }
+    if (s.a === 'del') { const k = design().kinds.find(k => k.id === id), n = projects.filter(p => p.kinds?.includes(id)).length; return undoable(`${k.name} removed.${n ? ` Its ${n === 1 ? 'project stays' : n + ' projects stay'} on the wall.` : ''}`, () => { const o = d(); o.kinds = o.kinds.filter(k => k.id !== id); }); }
+    if (s.a === 'own') return pickFile(async f => { const file = await upload(stencil(await bitmap(f, 256)), 'icon'); d().kinds.find(k => k.id === id).icon = file; again(); });
+    if (s.a === 'logo') return pickFile(async f => { const file = await upload(await bitmap(f, 480), 'logo'); d().logo = file; again(); });
+    if (s.a === 'nologo') return undoable('Logo removed', () => { d().logo = ''; });
+    if (s.a === 'reset') return undoable('Back to the original design', () => { delete site.design; });
+  };
+  if (!$('#dzfonts')) { const l = document.createElement('link'); l.id = 'dzfonts'; l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?${[...Object.values(FONTS), ...Object.values(BODY)].map(f => 'family=' + f[1]).join('&')}&display=swap`; document.head.append(l); }
+  draw();
+}
+store.design = true;
 
 /* ---------- uploads: everything is turned into something every browser can show ---------- */
 function converter(put, CAP) {
@@ -549,7 +704,7 @@ function converter(put, CAP) {
     for (const [id, d] of Object.entries(drafts.projects)) { const i = projects.findIndex(q => q.id === id); if (d.deleted) { if (i >= 0) projects.splice(i, 1); } else { const p = mend({ ...copy(d), id }); i < 0 ? projects.push(p) : projects[i] = p; } }
     if (drafts.site) site = copy(drafts.site); sortProjects();
   }
-  const names = () => { const s = {}; for (const k of ['name', 'headline', 'about', 'email', 'links']) if (site[k]) s[k] = site[k]; return s; };
+  const names = () => { const s = {}; for (const k of ['name', 'headline', 'about', 'email', 'links', 'design']) if (site[k]) s[k] = site[k]; return s; };
   const bake = () => { // hidden and empty projects never reach the public page
     const on = shown(), off = projects.filter(p => !on.includes(p));
     return { data: { site: { ...names(), order: on.map(p => p.id) }, projects: on.map(p => { const q = copy(p); delete q.hidden; return q; }) }, hidden: { order: projects.map(p => p.id), projects: copy(off) } };
@@ -566,7 +721,9 @@ function converter(put, CAP) {
   function head(html, d) { // what WhatsApp, Instagram and search show for the link
     const p = d.projects[0], m = p && cover(p), still = [m, ...d.projects.flatMap(all)].find(x => x?.kind === 'image'), pic = still && `https://${repo.split('/')[1]}/media/${enc(still.preview || still.file)}`;
     const t = esc(d.site.name || 'Portfolio'), about = esc(d.site.about || d.site.headline || '');
-    return html.replace(/<!--head-->[^]*<!--\/head-->/, () => `<!--head--><title>${t}</title>\n<meta name="description" content="${about}">\n<meta property="og:title" content="${t}">\n<meta property="og:description" content="${about}">${pic ? `\n<meta property="og:image" content="${esc(pic)}">\n<meta name="twitter:card" content="summary_large_image">` : ''}<!--/head-->`);
+    const look = design(d.site.design), k = look.kinds[0], ico = k.icon ? '' : `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='${k.c}'>${SHAPES[k.s].replace(/"/g, "'")}</svg>`).replace(/'/g, '%27')}`;
+    html = html.replace(/https:\/\/fonts\.googleapis\.com\/css2[^"]*/, () => esc(fontUrl(look))); if (ico) html = html.replace(/(<link rel="icon" href=")[^"]*/, (_, a) => a + ico);
+    return html.replace(/<!--head-->[^]*<!--\/head-->/, () => `<!--head--><title>${t}</title>\n<meta name="description" content="${about}">\n<meta property="og:title" content="${t}">\n<meta property="og:description" content="${about}">${pic ? `\n<meta property="og:image" content="${esc(pic)}">\n<meta name="twitter:card" content="summary_large_image">` : ''}\n<style id="look">${lookCss(look).replace(/</g, '')}</style><!--/head-->`);
   }
   let saving = false;
   async function goLive() {
@@ -583,7 +740,7 @@ function converter(put, CAP) {
     const now = await pull(); if (!now.head) { await gh(at('/contents/.nojekyll'), { method: 'PUT', body: { message: 'Start the site', content: '', branch } }); Object.assign(now, await pull()); }
     const sent = copy(drafts);
     if (base.head && now.head !== base.head) { overlay(now.data); base = now; const y = scrollY; route(); scrollTo(0, y); } // saved from another browser since: its changes, plus the drafts here
-    const out = bake(), stamp = Date.now(), want = new Set(projects.flatMap(all).flatMap(m => [m.file, m.preview]).filter(Boolean)), todo = [], tree = [];
+    const out = bake(), stamp = Date.now(), want = new Set(projects.flatMap(all).flatMap(m => [m.file, m.preview]).concat(designFiles(site.design)).filter(Boolean)), todo = [], tree = [];
     for (const f of want) if (!now.files['media/' + f]) todo.push(['media/' + f, async () => await get('f:' + f) || local('media/' + f)]);
     if (HOME) for (const f of APPFILES) if (f !== 'index.html') todo.push([f, () => local(f)]);
     if (!now.files['.nojekyll']) todo.push(['.nojekyll', async () => text('')]);
@@ -633,7 +790,7 @@ function converter(put, CAP) {
     const d = drafts; drafts = { projects: {} }; overlay(base.data); live = stable(bake()); drafts = d; overlay(base.data); canEdit = true; navigator.storage?.persist?.();
   }
   const saved = () => { try { return localStorage.getItem('key') || sessionStorage.getItem('key'); } catch {} };
-  const wants = () => /^#(studio|edit-)/.test(location.hash);
+  const wants = () => /^#(studio|edit-|design$)/.test(location.hash);
   function gate(err) {
     $('#dock').hidden = true; paint(); bar('studio');
     const link = (id, t) => `<a class="btn sm" id="${id}" target="_blank" rel="noopener">${t}</a>`;
